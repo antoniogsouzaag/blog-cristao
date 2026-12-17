@@ -1,4 +1,4 @@
-import { apresentar } from "@/lib/livros";
+import { apresentar, capaDaEdicao } from "@/lib/livros";
 import { Link } from "wouter";
 import type { Ebook } from "@workspace/api-client-react";
 
@@ -9,6 +9,7 @@ interface EbookCardProps {
 
 export function EbookCard({ ebook: original, compact = false }: EbookCardProps) {
   const ebook = apresentar(original);
+  const quadrada = capaDaEdicao(ebook);
   const price = parseFloat(ebook.price);
   const originalPrice = ebook.originalPrice ? parseFloat(ebook.originalPrice) : null;
   const isFree = price === 0;
@@ -23,7 +24,9 @@ export function EbookCard({ ebook: original, compact = false }: EbookCardProps) 
       <Link href={`/loja/${ebook.id}`} className="block mb-5">
         <div
           className={`relative overflow-hidden border border-border/50 bg-card shadow-sm group-hover:shadow-md transition-shadow duration-300 ${
-            compact ? "aspect-[2/3] max-w-[160px]" : "aspect-[2/3] max-w-[220px]"
+            quadrada ? "aspect-square" : "aspect-[2/3]"
+          } ${
+            compact ? "max-w-[160px]" : "max-w-[220px]"
           }`}
         >
           {ebook.coverUrl ? (
@@ -31,7 +34,7 @@ export function EbookCard({ ebook: original, compact = false }: EbookCardProps) 
               src={ebook.coverUrl}
               alt={ebook.title}
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              style={{ filter: "saturate(0.85) contrast(0.95)" }}
+              style={quadrada ? undefined : { filter: "saturate(0.85) contrast(0.95)" }}
             />
           ) : (
             <PlaceholderCover title={ebook.title} />

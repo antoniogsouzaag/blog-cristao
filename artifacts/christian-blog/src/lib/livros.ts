@@ -3,28 +3,31 @@ import type { Ebook } from "@workspace/api-client-react";
 // Textos curtos para as três ofertas conferidas na Members. Nunca altera preço, link ou cadastro.
 const edicoes: Record<
   string,
-  Pick<Ebook, "title" | "description" | "category" | "excerpt">
+  Pick<Ebook, "title" | "description" | "category" | "excerpt" | "coverUrl">
 > = {
   "guia-de-estudo-biblico-para-iniciantes": {
     title: "Guia de estudo bíblico para iniciantes",
+    coverUrl: "/images/livros/guia-iniciantes.webp",
     category: "Estudo bíblico",
-    excerpt: "Para quem quer começar a estudar com a própria Bíblia. Um PDF leve, com cerca de 390 KB.",
+    excerpt: "Três trilhas de leitura para usar com a Bíblia que você já tem.",
     description:
-      "Um guia em PDF para quem está começando a estudar a Bíblia. O arquivo tem cerca de 390 KB. Use com a tradução que você já tem. Se preferir praticar antes de comprar, experimente a semana gratuita em Lucas.",
+      "Escolha uma das três trilhas de leitura e consulte a visão geral do Antigo e do Novo Testamento. Para usar com a Bíblia que você já tem.",
   },
   "guia-completo-da-biblia-com-imagens": {
     title: "Guia completo da Bíblia com imagens",
+    coverUrl: "/images/livros/guia-ilustrado.webp",
     category: "Estudo bíblico",
-    excerpt: "Guia com imagens em PDF. O arquivo tem cerca de 63 MB.",
+    excerpt: "Imagens, lugares e datas para consultar ao lado da sua Bíblia.",
     description:
-      "Um guia de consulta com imagens em PDF. O arquivo tem cerca de 63 MB. Verifique se há espaço disponível em seu dispositivo antes de baixar.",
+      "Consulte lugares e datas enquanto lê uma passagem. O guia reúne imagens e referências em um PDF de cerca de 63 MB. Confira o espaço no celular antes de baixar.",
   },
   "2345": {
     title: "100 Receitas Bíblicas, Pães Sagrados e Pães sem Glúten",
     category: "Culinária",
+    coverUrl: "/images/livros/receitas-biblicas.webp",
     excerpt: "Três PDFs. Um volume de receitas e dois cadernos de pães.",
     description:
-      "Você recebe três PDFs em uma única compra. A coleção reúne 100 Receitas Bíblicas e os cadernos Pães Sagrados e Pães sem Glúten.",
+      "Uma coleção de três PDFs para a cozinha. Você recebe 100 Receitas Bíblicas e dois cadernos de pães em uma única compra.",
   },
 };
 export function apresentar(item: Ebook): Ebook {
@@ -35,6 +38,7 @@ export function apresentar(item: Ebook): Ebook {
     const key = correspondencia?.[1];
     if (
       url.origin !== "https://members.ia.br" ||
+      url.username || url.password ||
       !key ||
       !Object.hasOwn(edicoes, key)
     )
@@ -50,4 +54,12 @@ export function apresentar(item: Ebook): Ebook {
   } catch {
     return item;
   }
+}
+
+
+// Só a curadoria local utiliza capas quadradas. Livros novos mantêm o formato cadastrado.
+export function capaDaEdicao(item: Ebook): boolean {
+  return Boolean(item.coverUrl && Object.values(edicoes).some(
+    (edicao) => edicao.coverUrl === item.coverUrl,
+  ));
 }

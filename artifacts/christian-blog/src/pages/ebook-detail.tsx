@@ -1,7 +1,7 @@
 import { PlanoLucas, Indisponivel, usePagina } from "@/components/plano-lucas";
 import { useGetEbook } from "@workspace/api-client-react";
 import { useParams, Link } from "wouter";
-import { apresentar } from "@/lib/livros";
+import { apresentar, capaDaEdicao } from "@/lib/livros";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function EbookDetail() {
@@ -47,6 +47,66 @@ export default function EbookDetail() {
     originalPrice && originalPrice > price
       ? Math.round((1 - price / originalPrice) * 100)
       : null;
+
+  if (ebook !== original && capaDaEdicao(ebook) && ebook.fileUrl && Number.isFinite(price) && price > 0) {
+    const estudo = ebook.category === "Estudo bíblico";
+    const iniciante = ebook.coverUrl === "/images/livros/guia-iniciantes.webp";
+    const formato = !estudo ? "3 PDFs" : iniciante ? "PDF · 390 KB" : "PDF · 63 MB";
+    return (
+      <article className="mx-auto max-w-5xl px-5 sm:px-8 py-5 md:py-12">
+        <Link className="inline-block pb-4 text-sm underline underline-offset-4 text-primary" href="/loja">
+          ← Todos os livros
+        </Link>
+        <div className="grid grid-cols-[28%_minmax(0,1fr)] items-center gap-x-4 gap-y-4 sm:gap-x-8 md:gap-y-5 lg:grid-cols-[340px_1fr] lg:gap-x-14">
+          <img src={ebook.coverUrl ?? undefined} width="640" height="640" alt=""
+            className="aspect-square w-full shadow-sm lg:row-span-3 lg:self-start" />
+          <div>
+            <p className="font-mono uppercase tracking-wider text-primary text-[10px] sm:text-xs mb-1.5">
+              {formato}
+            </p>
+            <h1 className="font-serif text-2xl leading-[1.05] sm:text-4xl md:text-5xl">
+              {ebook.title}
+            </h1>
+          </div>
+          <p className="col-span-2 lg:col-span-1 text-[15px] md:text-lg leading-relaxed max-w-prose text-foreground/90">
+            {ebook.description}
+          </p>
+          <div className="col-span-2 lg:col-span-1">
+            <div className="border-y py-4 flex flex-wrap gap-x-4 gap-y-3 items-center justify-between">
+              <div>
+                <span className="block font-serif font-semibold text-3xl leading-none">
+                  R$ {price.toFixed(2).replace(".", ",")}
+                </span>
+                <span className="text-sm">Pagamento único</span>
+              </div>
+              <a href={ebook.fileUrl} rel="noreferrer"
+                className="flex justify-center items-center min-h-12 w-full sm:w-auto bg-primary text-primary-foreground text-center px-4 py-3 font-semibold hover:bg-foreground hover:text-background">
+                Ver pagamento na Members →
+              </a>
+            </div>
+            {estudo && (
+              <a className="inline-block underline underline-offset-4 text-primary py-4 font-medium" href="/lucas/">
+                Ler Sete dias em Lucas grátis
+              </a>
+            )}
+          </div>
+        </div>
+        <section className="max-w-2xl mt-5 md:mt-12">
+          <h2 className="font-serif text-3xl mb-3">Como receber {estudo ? "o guia" : "os livros"}</h2>
+          <p className="leading-relaxed">
+            Confira o total na Members antes de pagar. Após a confirmação, entre com o e-mail da compra e abra <strong>Minha Biblioteca</strong>.
+            {" "}<a href="https://members.ia.br/ajuda/minhas-compras" rel="noreferrer" className="underline underline-offset-4 text-primary">Ajuda com o acesso</a>
+          </p>
+          {estudo && (
+            <p className="mt-4 leading-relaxed">
+              O guia é uma compra opcional. O plano de sete dias continua gratuito, inclusive para baixar.
+            </p>
+          )}
+          <p className="mt-5 text-sm text-foreground/80">{ebook.category} · {ebook.authorName}</p>
+        </section>
+      </article>
+    );
+  }
 
   return (
     <div className="animate-in fade-in duration-1000">
