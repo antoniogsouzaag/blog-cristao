@@ -26,21 +26,21 @@ router.post("/leads", async (req, res) => {
     .where(eq(leadsTable.email, parsed.data.email));
 
   if (existing.length > 0) {
-    res.status(200).json({ ok: true, message: "already_registered" });
+    res.status(200).json({ ok: true });
     return;
   }
 
-  const [lead] = await db
+  await db
     .insert(leadsTable)
     .values({
       name: parsed.data.name,
       email: parsed.data.email,
       whatsapp: parsed.data.whatsapp ?? null,
       postId: parsed.data.postId ?? null,
-    })
-    .returning();
+    });
 
-  res.status(201).json(lead);
+  // A mesma confirmação para todos, sem dados pessoais na resposta.
+  res.status(200).json({ ok: true });
 });
 
 export default router;
