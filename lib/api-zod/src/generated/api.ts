@@ -375,7 +375,6 @@ export const ListCommentsResponseItem = zod.object({
   id: zod.number(),
   postId: zod.number(),
   authorName: zod.string(),
-  authorEmail: zod.string().nullish(),
   content: zod.string(),
   createdAt: zod.string(),
 });
@@ -390,6 +389,5 @@ export const CreateCommentParams = zod.object({
 
 export const CreateCommentBody = zod.object({
   authorName: zod.string().min(1),
-  authorEmail: zod.string().optional(),
   content: zod.string().min(1),
 });

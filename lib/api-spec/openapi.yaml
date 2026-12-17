@@ -503,8 +503,6 @@ components:
           type: integer
         authorName:
           type: string
-        authorEmail:
-          type: ["string", "null"]
         content:
           type: string
         createdAt:
@@ -517,8 +515,6 @@ components:
         authorName:
           type: string
           minLength: 1
-        authorEmail:
-          type: string
         content:
           type: string
           minLength: 1

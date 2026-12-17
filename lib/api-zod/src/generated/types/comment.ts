@@ -10,8 +10,6 @@ export interface Comment {
   id: number;
   postId: number;
   authorName: string;
-  /** @nullable */
-  authorEmail?: string | null;
   content: string;
   createdAt: string;
 }
