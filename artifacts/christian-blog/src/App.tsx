@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Layout } from "@/components/layout";
 import { ScrollToTop } from "@/components/scroll-to-top";
-import { Component, type ReactNode, type ErrorInfo, useEffect } from "react";
+import { lazy, Suspense, Component, type ReactNode, type ErrorInfo, useEffect } from "react";
 import { useLocation } from "wouter";
 import { AuthProvider } from "@/contexts/auth-context";
 import { useAuth } from "@/contexts/auth-context";
@@ -17,8 +17,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
     if (this.state.error) {
       return (
         <div style={{ padding: "2rem", fontFamily: "monospace" }}>
-          <h2>Erro ao renderizar</h2>
-          <pre style={{ whiteSpace: "pre-wrap", color: "red" }}>{(this.state.error as Error).message}</pre>
+          <h2>Não foi possível carregar esta página.</h2>
+          <p><a href="/lucas/">Ler Sete dias em Lucas</a></p>
+          <a href="/">Voltar ao início</a>
         </div>
       );
     }
@@ -28,16 +29,16 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 
 import Home from "@/pages/home";
 import Articles from "@/pages/articles";
-import Article from "@/pages/article";
+const Article = lazy(() => import("@/pages/article"));
 import Categories from "@/pages/categories";
 import About from "@/pages/about";
-import Admin from "@/pages/admin";
-import AdminPostEditor from "@/pages/admin/post-editor";
-import AdminEbookEditor from "@/pages/admin/ebook-editor";
-import AdminLogin from "@/pages/admin/login";
+const Admin = lazy(() => import("@/pages/admin"));
+const AdminPostEditor = lazy(() => import("@/pages/admin/post-editor"));
+const AdminEbookEditor = lazy(() => import("@/pages/admin/ebook-editor"));
+const AdminLogin = lazy(() => import("@/pages/admin/login"));
 import Store from "@/pages/store";
-import EbookDetail from "@/pages/ebook-detail";
-import PurchaseSuccess from "@/pages/purchase-success";
+const EbookDetail = lazy(() => import("@/pages/ebook-detail"));
+const PurchaseSuccess = lazy(() => import("@/pages/purchase-success"));
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -63,6 +64,7 @@ function Router() {
   return (
     <Layout>
       <ScrollToTop />
+      <Suspense fallback={<p role="status" className="p-8 text-center">Carregando a página…</p>}>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/artigos" component={Articles} />
@@ -90,6 +92,7 @@ function Router() {
         </Route>
         <Route component={NotFound} />
       </Switch>
+      </Suspense>
     </Layout>
   );
 }

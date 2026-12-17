@@ -1,3 +1,4 @@
+import { PlanoLucas, Indisponivel, usePagina } from "@/components/plano-lucas";
 import { useParams } from "wouter";
 import { useGetPost, useListComments, useCreateComment, getListCommentsQueryKey } from "@workspace/api-client-react";
 import { format } from "date-fns";
@@ -28,8 +29,9 @@ export default function Article() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: post, isLoading: isLoadingPost, isError } = useGetPost(postId);
+  const { data: post, isLoading: isLoadingPost, isError, error } = useGetPost(postId);
   const { data: comments, isLoading: isLoadingComments, isError: falhaComentarios } = useListComments(postId);
+  usePagina(post?.title,post?.excerpt);
   const createComment = useCreateComment();
 
   const commentForm = useForm<z.infer<typeof commentSchema>>({
@@ -54,12 +56,11 @@ export default function Article() {
   };
 
   if (isError) {
-    return (
-      <div className="container mx-auto px-6 py-32 text-center max-w-2xl">
-        <h1 className="font-serif text-5xl font-normal text-foreground mb-6">Página não encontrada</h1>
-        <p className="font-sans font-light text-foreground/70 text-lg">O manuscrito que você procura pode ter sido movido ou não existe mais.</p>
-      </div>
-    );
+    return <section className="py-12 max-w-3xl px-5 mx-auto">
+      <h1 className="font-serif text-center text-4xl">Artigo</h1>
+      <Indisponivel tipo="este artigo" ausente={error?.status===404}/>
+      <PlanoLucas />
+    </section>
   }
 
   if (isLoadingPost || !post) {
@@ -80,6 +81,11 @@ export default function Article() {
     );
   }
 
+  const conteudo = post.content.replace(/^# +([^\r\n]+)\r?\n+/, (original, subtitulo: string) => {
+    const nome = subtitulo.trim();
+    return post.title === nome || post.title.startsWith(nome + ":") ? "" : original;
+  });
+
   return (
     <article className="pb-32 animate-in fade-in duration-1000">
 
@@ -98,7 +104,7 @@ export default function Article() {
 
       {/* Title + excerpt */}
       <header className="container mx-auto px-6 pt-16 pb-12 max-w-4xl text-center">
-        <h1 className="font-serif text-5xl md:text-7xl font-normal leading-[1.1] tracking-tight text-foreground mb-8">
+        <h1 className="font-serif text-4xl md:text-7xl font-normal leading-[1.1] tracking-tight text-foreground mb-8">
           {post.title}
         </h1>
         <p className="font-sans font-light text-xl md:text-2xl text-foreground/60 mx-auto max-w-3xl leading-relaxed">
@@ -108,16 +114,18 @@ export default function Article() {
 
       {/* Article body */}
       <div className="container mx-auto px-6 max-w-2xl">
-        <div className="prose prose-lg dark:prose-invert max-w-none prose-p:font-sans prose-p:font-light prose-p:text-[1.1rem] prose-p:leading-[1.8] prose-p:text-foreground/80 prose-headings:font-serif prose-headings:font-normal prose-headings:text-foreground prose-a:text-primary prose-a:decoration-primary/30 prose-a:underline-offset-4 prose-blockquote:border-l-primary/30 prose-blockquote:font-serif prose-blockquote:text-foreground/70 prose-blockquote:font-light prose-blockquote:italic">
+        <div className="prose prose-lg [overflow-wrap:anywhere] dark:prose-invert max-w-none prose-p:font-sans prose-p:font-light prose-p:text-[1.1rem] prose-p:leading-[1.8] prose-p:text-foreground/80 prose-headings:font-serif prose-headings:font-normal prose-headings:text-foreground prose-a:text-primary prose-a:decoration-primary/30 prose-a:underline-offset-4 prose-blockquote:border-l-primary/30 prose-blockquote:font-serif prose-blockquote:text-foreground/70 prose-blockquote:font-light prose-blockquote:italic">
           {post.bibleVerse && post.bibleReference && (
             <VerseBlock verse={post.bibleVerse} reference={post.bibleReference} />
           )}
           <div className="mt-12 first-letter:float-left first-letter:font-serif first-letter:text-7xl first-letter:pr-4 first-letter:pt-2 first-letter:text-primary">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {post.content}
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: ({ children }) => <h2>{children}</h2> }}>
+              {conteudo}
             </ReactMarkdown>
           </div>
         </div>
+
+        <PlanoLucas compact postId={postId} />
 
         {/* Meta — at the footer of the article */}
         <div className="mt-16 pt-8 border-t border-border/40 font-mono text-[10px] uppercase tracking-widest text-muted-foreground flex flex-wrap items-center gap-4">
@@ -233,7 +241,7 @@ export default function Article() {
         </section>
 
         {/* 3. Lead capture form */}
-        <LeadCaptureForm postId={postId} />
+        <LeadCaptureForm />
       </div>
     </article>
   );

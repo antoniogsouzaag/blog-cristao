@@ -4,12 +4,13 @@ import { Link } from "wouter";
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-[100dvh] flex flex-col font-sans text-foreground bg-background selection:bg-primary/20 selection:text-primary relative">
+      <a className="sr-only focus:not-sr-only focus:z-50 focus:p-4" href="#conteudo">Ir para o conteúdo</a>
       {/* Noise Overlay */}
       <div className="bg-noise mix-blend-multiply dark:mix-blend-screen" />
       
       <header className="border-b border-border relative z-40 bg-background/90 backdrop-blur-md">
         <div className="container mx-auto px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between py-6 md:py-8 gap-6 border-b border-border/50">
+          <div className="flex flex-col lg:flex-row items-center justify-between py-4 md:py-6 gap-2 md:gap-4 border-b border-border/50">
             <div className="text-center md:text-left">
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground block mb-2">Palavra que edifica, graça que transforma</span>
               <Link href="/" className="font-serif text-3xl md:text-4xl font-normal tracking-tight text-foreground hover:text-primary transition-colors block">
@@ -17,8 +18,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </Link>
             </div>
             
-            <nav className="flex items-center gap-6 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            <nav aria-label="Navegação principal" className="flex flex-wrap justify-center items-center gap-x-4 gap-y-1 md:gap-x-6 font-mono text-xs [&_a]:py-2 uppercase tracking-widest text-muted-foreground">
               <Link href="/" className="hover:text-primary transition-colors">Início</Link>
+              <a href="/lucas/" className="font-semibold underline underline-offset-4 hover:text-primary">Ler Lucas</a>
               <Link href="/artigos" className="hover:text-primary transition-colors">Artigos</Link>
               <Link href="/categorias" className="hover:text-primary transition-colors">Categorias</Link>
               <Link href="/loja" className="hover:text-primary transition-colors">Loja</Link>
@@ -28,11 +30,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 relative z-10 w-full animate-in fade-in duration-1000">
+      <main id="conteudo" tabIndex={-1} className="flex-1 relative z-10 w-full motion-safe:animate-in motion-safe:fade-in duration-300">
         {children}
       </main>
 
-      <footer className="border-t border-border mt-32 py-16 bg-background relative z-10">
+      <footer className="border-t border-border mt-14 py-14 bg-background relative z-10">
         <div className="container mx-auto px-6 max-w-4xl text-center flex flex-col items-center">
           <div className="w-8 h-8 rounded-full border border-border flex items-center justify-center mb-8">
             <div className="w-1.5 h-1.5 rounded-full bg-primary/40" />
@@ -54,7 +56,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </footer>
 
       {/* Fixed watermark cross */}
-      <div className="fixed bottom-5 right-7 z-50 pointer-events-none select-none">
+      <div className="hidden lg:block fixed bottom-5 right-7 z-50 pointer-events-none select-none">
         <svg width="52" height="72" viewBox="0 0 52 72" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-foreground/20">
           <defs>
             <filter id="wm-brush" x="-25%" y="-25%" width="150%" height="150%">

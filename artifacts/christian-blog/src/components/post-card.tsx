@@ -33,7 +33,7 @@ export function PostCard({ post, featured = false, compact = false }: { post: Po
     <article className="group relative flex flex-col gap-0 transition-all" data-testid={`card-post-${post.id}`}>
       {/* Image */}
       <div className="aspect-[4/3] w-full overflow-hidden border border-border/60 mb-5 bg-muted/20">
-        <img
+        <img loading="lazy" decoding="async"
           src={post.imageUrl || getPostFallbackImage(post)}
           alt={post.title}
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
