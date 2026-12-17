@@ -1,3 +1,4 @@
+import { usePagina } from "@/components/plano-lucas";
 import { useListEbooks, useListFeaturedPosts } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { EbookCard } from "@/components/ebook-card";
@@ -8,6 +9,7 @@ export default function PurchaseSuccess() {
   const { data: ebooks, isLoading: isLoadingEbooks } = useListEbooks({ featured: true });
   const { data: posts, isLoading: isLoadingPosts } = useListFeaturedPosts();
 
+  usePagina("Consulte seu pedido", "Confira o status na plataforma onde fez o pagamento.", true);
   const otherEbooks = ebooks?.slice(0, 3) ?? [];
   const featuredPosts = posts?.slice(0, 3) ?? [];
 
@@ -19,16 +21,15 @@ export default function PurchaseSuccess() {
           <div className="w-12 h-px bg-primary mx-auto mb-10" />
 
           <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-primary block mb-6">
-            Compra Confirmada
+            Acompanhamento do pedido
           </span>
 
           <h1 className="font-serif text-4xl md:text-6xl font-normal text-foreground leading-tight mb-6">
-            Obrigado pela sua compra!
+            Consulte seu pedido
           </h1>
 
           <p className="font-sans font-light text-foreground/60 text-lg leading-relaxed mb-10">
-            Que este material seja uma bencao em sua jornada de fe. Em breve voce
-            recebera o acesso ao seu pedido pelo e-mail cadastrado.
+            Esta página não confirma o pagamento. Confira o status na plataforma onde fez o pedido. Se comprou pela Members, verifique sua biblioteca e o e-mail usado na compra.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -36,7 +37,7 @@ export default function PurchaseSuccess() {
               href="/loja"
               className="font-mono text-[10px] uppercase tracking-widest bg-foreground text-background px-8 py-3 hover:bg-primary transition-all duration-200"
             >
-              Voltar a Loja
+              Voltar à loja
             </Link>
             <Link
               href="/"
@@ -59,7 +60,7 @@ export default function PurchaseSuccess() {
                 Acervo Fonte Viva
               </span>
               <h2 className="font-serif text-3xl md:text-4xl font-normal text-foreground">
-                Voce tambem pode gostar
+                Você também pode gostar
               </h2>
             </div>
 
@@ -87,7 +88,7 @@ export default function PurchaseSuccess() {
                 href="/loja"
                 className="font-mono text-[10px] uppercase tracking-widest text-foreground border border-border px-8 py-3 hover:bg-foreground hover:text-background transition-all duration-300"
               >
-                Ver Todos os Titulos
+                Ver Todos os Títulos
               </Link>
             </div>
           </section>
@@ -145,7 +146,7 @@ export default function PurchaseSuccess() {
             conhecimento."
           </p>
           <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mt-6">
-            Proverbios 3:13
+            Provérbios 3:13
           </p>
         </div>
       </section>

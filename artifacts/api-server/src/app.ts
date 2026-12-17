@@ -27,6 +27,13 @@ app.use(
   }),
 );
 app.use(cors());
+// As duas rotas recebem texto livre. Não guardar respostas em cache nem
+// devolver erros de banco que possam conter valores dos formulários.
+app.use(["/api/posts/:postId/comments", "/api/leads"], (_req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  res.locals.formularioPublico = true;
+  next();
+});
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -46,6 +53,13 @@ if (staticDir) {
 
 // Global error handler — expõe mensagem de erro no response para diagnóstico
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (res.locals.formularioPublico) {
+    const status = typeof err === "object" && err !== null && "status" in err ? err.status : 500;
+    const code = status === 400 || status === 413 || status === 415 ? status : 500;
+    if (code === 500) logger.error({ reqId: _req.id }, "Falha em formulário público");
+    res.status(code).json({ error: "Não foi possível concluir a solicitação." });
+    return;
+  }
   const message = err instanceof Error ? err.message : String(err);
   const stack = err instanceof Error ? err.stack : undefined;
   logger.error({ err, stack }, "Unhandled error");

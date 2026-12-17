@@ -1,4 +1,6 @@
+import { usePagina } from "@/components/plano-lucas";
 export default function About() {
+  usePagina("Sobre o Fonte Viva", "Conheça o projeto de leituras, reflexões e estudos bíblicos do Fonte Viva.");
   return (
     <div className="container mx-auto px-6 py-16 md:py-24 max-w-3xl animate-in fade-in duration-1000">
       <div className="text-center mb-20">
@@ -50,12 +52,13 @@ export default function About() {
           <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-primary/30" />
           <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-primary/30" />
           
-          <h3 className="font-serif text-3xl mb-6 mt-0">O Convite</h3>
+          <h3 className="font-serif text-3xl mb-6 mt-0">O convite</h3>
           <p className="font-light mb-0 text-foreground/70">
             Acompanhe nossas publicações, deixe suas reflexões nas margens de nossos textos e caminhe conosco nesta longa e maravilhosa jornada de fé. A porta está aberta.
           </p>
         </div>
       </div>
+      <div className="text-center mt-10"><a href="/lucas/" className="underline underline-offset-4 text-primary py-3">Ler Sete dias em Lucas sem cadastro →</a></div>
     </div>
   );
 }

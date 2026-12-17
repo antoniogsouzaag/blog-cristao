@@ -1,3 +1,4 @@
+import { PlanoLucas, Indisponivel, usePagina } from "@/components/plano-lucas";
 import { useParams } from "wouter";
 import { useGetPost, useListComments, useCreateComment, getListCommentsQueryKey } from "@workspace/api-client-react";
 import { format } from "date-fns";
@@ -19,7 +20,6 @@ import { LeadCaptureForm } from "@/components/lead-capture-form";
 
 const commentSchema = z.object({
   authorName: z.string().min(2, "Nome é muito curto"),
-  authorEmail: z.string().email("Email inválido").optional().or(z.literal("")),
   content: z.string().min(5, "O comentário deve ter pelo menos 5 caracteres"),
 });
 
@@ -29,13 +29,14 @@ export default function Article() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: post, isLoading: isLoadingPost, isError } = useGetPost(postId);
-  const { data: comments, isLoading: isLoadingComments } = useListComments(postId);
+  const { data: post, isLoading: isLoadingPost, isError, error } = useGetPost(postId);
+  const { data: comments, isLoading: isLoadingComments, isError: falhaComentarios } = useListComments(postId);
+  usePagina(post?.title,post?.excerpt);
   const createComment = useCreateComment();
 
   const commentForm = useForm<z.infer<typeof commentSchema>>({
     resolver: zodResolver(commentSchema),
-    defaultValues: { authorName: "", authorEmail: "", content: "" },
+    defaultValues: { authorName: "", content: "" },
   });
 
   const onCommentSubmit = (values: z.infer<typeof commentSchema>) => {
@@ -43,7 +44,7 @@ export default function Article() {
       { data: values, postId },
       {
         onSuccess: () => {
-          toast({ title: "Reflexão enviada", description: "Agradecemos por compartilhar seus pensamentos conosco." });
+          toast({ title: "Comentário enviado", description: "Agradecemos por compartilhar seus pensamentos conosco." });
           commentForm.reset();
           queryClient.invalidateQueries({ queryKey: getListCommentsQueryKey(postId) });
         },
@@ -55,12 +56,11 @@ export default function Article() {
   };
 
   if (isError) {
-    return (
-      <div className="container mx-auto px-6 py-32 text-center max-w-2xl">
-        <h1 className="font-serif text-5xl font-normal text-foreground mb-6">Página não encontrada</h1>
-        <p className="font-sans font-light text-foreground/70 text-lg">O manuscrito que você procura pode ter sido movido ou não existe mais.</p>
-      </div>
-    );
+    return <section className="py-12 max-w-3xl px-5 mx-auto">
+      <h1 className="font-serif text-center text-4xl">Artigo</h1>
+      <Indisponivel tipo="este artigo" ausente={error?.status===404}/>
+      <PlanoLucas />
+    </section>
   }
 
   if (isLoadingPost || !post) {
@@ -81,6 +81,11 @@ export default function Article() {
     );
   }
 
+  const conteudo = post.content.replace(/^# +([^\r\n]+)\r?\n+/, (original, subtitulo: string) => {
+    const nome = subtitulo.trim();
+    return post.title === nome || post.title.startsWith(nome + ":") ? "" : original;
+  });
+
   return (
     <article className="pb-32 animate-in fade-in duration-1000">
 
@@ -99,7 +104,7 @@ export default function Article() {
 
       {/* Title + excerpt */}
       <header className="container mx-auto px-6 pt-16 pb-12 max-w-4xl text-center">
-        <h1 className="font-serif text-5xl md:text-7xl font-normal leading-[1.1] tracking-tight text-foreground mb-8">
+        <h1 className="font-serif text-4xl md:text-7xl font-normal leading-[1.1] tracking-tight text-foreground mb-8">
           {post.title}
         </h1>
         <p className="font-sans font-light text-xl md:text-2xl text-foreground/60 mx-auto max-w-3xl leading-relaxed">
@@ -109,16 +114,18 @@ export default function Article() {
 
       {/* Article body */}
       <div className="container mx-auto px-6 max-w-2xl">
-        <div className="prose prose-lg dark:prose-invert max-w-none prose-p:font-sans prose-p:font-light prose-p:text-[1.1rem] prose-p:leading-[1.8] prose-p:text-foreground/80 prose-headings:font-serif prose-headings:font-normal prose-headings:text-foreground prose-a:text-primary prose-a:decoration-primary/30 prose-a:underline-offset-4 prose-blockquote:border-l-primary/30 prose-blockquote:font-serif prose-blockquote:text-foreground/70 prose-blockquote:font-light prose-blockquote:italic">
+        <div className="prose prose-lg [overflow-wrap:anywhere] dark:prose-invert max-w-none prose-p:font-sans prose-p:font-light prose-p:text-[1.1rem] prose-p:leading-[1.8] prose-p:text-foreground/80 prose-headings:font-serif prose-headings:font-normal prose-headings:text-foreground prose-a:text-primary prose-a:decoration-primary/30 prose-a:underline-offset-4 prose-blockquote:border-l-primary/30 prose-blockquote:font-serif prose-blockquote:text-foreground/70 prose-blockquote:font-light prose-blockquote:italic">
           {post.bibleVerse && post.bibleReference && (
             <VerseBlock verse={post.bibleVerse} reference={post.bibleReference} />
           )}
           <div className="mt-12 first-letter:float-left first-letter:font-serif first-letter:text-7xl first-letter:pr-4 first-letter:pt-2 first-letter:text-primary">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {post.content}
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: ({ children }) => <h2>{children}</h2> }}>
+              {conteudo}
             </ReactMarkdown>
           </div>
         </div>
+
+        <PlanoLucas compact postId={postId} />
 
         {/* Meta — at the footer of the article */}
         <div className="mt-16 pt-8 border-t border-border/40 font-mono text-[10px] uppercase tracking-widest text-muted-foreground flex flex-wrap items-center gap-4">
@@ -145,7 +152,7 @@ export default function Article() {
         <section id="comments" className="max-w-2xl mx-auto mb-24">
           <div className="border-b border-border/60 pb-4 mb-12">
             <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-              Anotações e Reflexões ({comments?.length || 0})
+              Comentários públicos ({comments?.length || 0})
             </h2>
           </div>
 
@@ -160,23 +167,25 @@ export default function Article() {
                 </div>
               ))}
             </div>
+          ) : falhaComentarios ? (
+            <p role="status" className="mb-8">Os comentários não carregaram. Tente novamente mais tarde.</p>
           ) : comments && comments.length > 0 ? (
             <div className="space-y-12 mb-16">
               {comments.map(comment => (
                 <div key={comment.id} className="border-b border-border/30 pb-12 last:border-0 last:pb-0">
-                  <div className="mb-4 flex items-center justify-between">
-                    <span className="font-serif italic text-lg text-foreground">{comment.authorName}</span>
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <span className="font-serif italic text-lg text-foreground [overflow-wrap:anywhere]">{comment.authorName}</span>
                     <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                       {format(new Date(comment.createdAt), "dd.MM.yyyy", { locale: ptBR })}
                     </span>
                   </div>
-                  <p className="font-sans font-light text-foreground/80 leading-relaxed whitespace-pre-wrap">{comment.content}</p>
+                  <p className="font-sans font-light text-foreground/80 leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{comment.content}</p>
                 </div>
               ))}
             </div>
           ) : (
             <p className="text-center font-serif italic text-muted-foreground py-12 border border-border/20 mb-16">
-              O silêncio preenche as margens deste texto. Seja o primeiro a deixar uma anotação.
+              Ainda não há comentários.
             </p>
           )}
 
@@ -187,11 +196,15 @@ export default function Article() {
             <div className="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-primary/20" />
             <div className="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-primary/20" />
 
-            <h3 className="font-serif italic text-2xl text-foreground mb-8">Adicionar nota à margem</h3>
+            <h3 className="font-serif italic text-2xl text-foreground mb-8">Deixar um comentário público</h3>
+            <p className="mb-6 text-sm">
+              O nome e o comentário aparecem neste artigo. Use um apelido se preferir.
+              Guarde seus dados de contato e anotações pessoais para você.
+            </p>
 
             <Form {...commentForm}>
               <form onSubmit={commentForm.handleSubmit(onCommentSubmit)} className="space-y-8">
-                <div className="grid gap-8 md:grid-cols-2">
+                <div className="grid gap-8">
                   <FormField
                     control={commentForm.control}
                     name="authorName"
@@ -199,20 +212,7 @@ export default function Article() {
                       <FormItem>
                         <FormLabel className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Nome</FormLabel>
                         <FormControl>
-                          <Input placeholder="Como deseja ser chamado?" className="bg-transparent border-0 border-b border-border/50 rounded-none focus-visible:ring-0 focus-visible:border-primary px-2 font-serif italic" {...field} />
-                        </FormControl>
-                        <FormMessage className="font-mono text-[10px]" />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={commentForm.control}
-                    name="authorEmail"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Email (Privado)</FormLabel>
-                        <FormControl>
-                          <Input type="email" placeholder="Apenas para nosso registro" className="bg-transparent border-0 border-b border-border/50 rounded-none focus-visible:ring-0 focus-visible:border-primary px-2 font-serif italic" {...field} />
+                          <Input placeholder="Nome ou apelido público" className="bg-transparent border-0 border-b border-border/50 rounded-none focus-visible:ring-0 focus-visible:border-primary px-2 font-serif italic" {...field} />
                         </FormControl>
                         <FormMessage className="font-mono text-[10px]" />
                       </FormItem>
@@ -224,16 +224,16 @@ export default function Article() {
                   name="content"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Sua Reflexão</FormLabel>
+                      <FormLabel className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Comentário público</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="O que esta leitura despertou em seu espírito?" className="min-h-[150px] bg-transparent border border-border/50 focus-visible:ring-0 focus-visible:border-primary font-sans font-light p-4 resize-y" {...field} />
+                        <Textarea placeholder="O que você gostaria de compartilhar?" className="min-h-[150px] bg-transparent border border-border/50 focus-visible:ring-0 focus-visible:border-primary font-sans font-light p-4 resize-y" {...field} />
                       </FormControl>
                       <FormMessage className="font-mono text-[10px]" />
                     </FormItem>
                   )}
                 />
                 <Button type="submit" disabled={createComment.isPending} className="bg-transparent text-foreground border border-border hover:bg-muted/50 hover:text-primary transition-colors font-mono text-xs uppercase tracking-widest px-8 rounded-none w-full md:w-auto">
-                  {createComment.isPending ? "Registrando..." : "Registrar Reflexão"}
+                  {createComment.isPending ? "Registrando..." : "Publicar comentário"}
                 </Button>
               </form>
             </Form>
@@ -241,7 +241,7 @@ export default function Article() {
         </section>
 
         {/* 3. Lead capture form */}
-        <LeadCaptureForm postId={postId} />
+        <LeadCaptureForm />
       </div>
     </article>
   );

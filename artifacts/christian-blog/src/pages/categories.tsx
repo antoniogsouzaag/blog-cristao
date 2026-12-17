@@ -1,13 +1,15 @@
+import { PlanoLucas, Indisponivel, usePagina } from "@/components/plano-lucas";
 import { useListCategories } from "@workspace/api-client-react";
 import { Link } from "wouter";
 
 export default function Categories() {
-  const { data: categories, isLoading } = useListCategories();
+  const { data: categories, isLoading, isError } = useListCategories();
 
+  usePagina("Temas para estudar a Bíblia");
   return (
     <div className="container mx-auto px-6 py-16 md:py-24 max-w-5xl animate-in fade-in duration-1000">
       <div className="text-center mb-24 max-w-3xl mx-auto">
-        <h1 className="font-serif text-5xl md:text-7xl font-normal tracking-tight text-foreground mb-8">
+        <h1 className="font-serif text-4xl md:text-7xl font-normal tracking-tight text-foreground mb-8">
           Índice Temático
         </h1>
         <p className="font-sans font-light text-foreground/70 md:text-xl leading-relaxed">
@@ -16,7 +18,7 @@ export default function Categories() {
         </p>
       </div>
 
-      {isLoading ? (
+      {isError ? <Indisponivel tipo="as categorias" /> : isLoading ? (
         <div className="grid gap-12 sm:grid-cols-2">
           {[1, 2, 3, 4].map(i => (
             <div key={i} className="h-48 border border-border bg-muted/10 animate-pulse" />
@@ -35,7 +37,7 @@ export default function Categories() {
               href={`/artigos?categoryId=${category.id}`}
               className="group block border-t border-border/50 pt-8 transition-all hover:border-primary"
             >
-              <div className="mb-4 flex items-baseline justify-between">
+              <div className="mb-4 flex items-baseline flex-wrap justify-between">
                 <span className="font-mono text-[10px] text-muted-foreground">Capítulo {String(index + 1).padStart(2, '0')}</span>
                 <span className="font-mono text-[10px] uppercase tracking-widest text-primary/50 group-hover:text-primary transition-colors">
                   {category.postCount || 0} {category.postCount === 1 ? 'Manuscrito' : 'Manuscritos'}
@@ -66,6 +68,7 @@ export default function Categories() {
           <p className="font-serif text-2xl text-foreground/50 italic">O índice encontra-se vazio no momento.</p>
         </div>
       )}
+      <PlanoLucas compact />
     </div>
   );
 }

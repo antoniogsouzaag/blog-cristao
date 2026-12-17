@@ -9,7 +9,6 @@
 export interface CommentInput {
   /** @minLength 1 */
   authorName: string;
-  authorEmail?: string;
   /** @minLength 1 */
   content: string;
 }

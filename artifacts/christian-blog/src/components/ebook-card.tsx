@@ -1,3 +1,4 @@
+import { apresentar } from "@/lib/livros";
 import { Link } from "wouter";
 import type { Ebook } from "@workspace/api-client-react";
 
@@ -6,7 +7,8 @@ interface EbookCardProps {
   compact?: boolean;
 }
 
-export function EbookCard({ ebook, compact = false }: EbookCardProps) {
+export function EbookCard({ ebook: original, compact = false }: EbookCardProps) {
+  const ebook = apresentar(original);
   const price = parseFloat(ebook.price);
   const originalPrice = ebook.originalPrice ? parseFloat(ebook.originalPrice) : null;
   const isFree = price === 0;
@@ -25,7 +27,7 @@ export function EbookCard({ ebook, compact = false }: EbookCardProps) {
           }`}
         >
           {ebook.coverUrl ? (
-            <img
+            <img loading="lazy" decoding="async"
               src={ebook.coverUrl}
               alt={ebook.title}
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -61,7 +63,7 @@ export function EbookCard({ ebook, compact = false }: EbookCardProps) {
         {ebook.pageCount && (
           <>
             <span className="opacity-30">/</span>
-            <span>{ebook.pageCount} pag.</span>
+            <span>{ebook.pageCount} pág.</span>
           </>
         )}
       </div>
@@ -82,13 +84,13 @@ export function EbookCard({ ebook, compact = false }: EbookCardProps) {
 
       {/* Excerpt */}
       {!compact && (
-        <p className="font-sans text-sm font-light text-foreground/60 line-clamp-2 leading-relaxed mb-4">
+        <p className="font-sans text-sm font-light text-foreground/80 line-clamp-3 leading-relaxed mb-4">
           {ebook.excerpt}
         </p>
       )}
 
       {/* Price + CTA */}
-      <div className="flex items-center gap-4 mt-auto">
+      <div className="flex flex-wrap items-center gap-4 mt-auto">
         <div className="flex items-baseline gap-2">
           {isFree ? (
             <span className="font-mono text-sm tracking-wide text-foreground">
@@ -110,9 +112,9 @@ export function EbookCard({ ebook, compact = false }: EbookCardProps) {
 
         <Link
           href={`/loja/${ebook.id}`}
-          className="ml-auto font-mono text-[9px] uppercase tracking-widest text-foreground border border-border px-4 py-2 hover:bg-foreground hover:text-background transition-all duration-200"
+          className="ml-auto font-mono text-xs uppercase tracking-wide text-foreground border border-border px-4 py-3 hover:bg-foreground hover:text-background transition-all duration-200"
         >
-          {isFree ? "Baixar" : "Adquirir"}
+          Ver detalhes
         </Link>
       </div>
     </article>
