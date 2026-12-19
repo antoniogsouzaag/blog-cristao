@@ -1,68 +1,170 @@
-import { PlanoLucas, Indisponivel, usePagina } from "@/components/plano-lucas";
-import { useListFeaturedPosts, useListRecentPosts, useListEbooks } from "@workspace/api-client-react";
+import { Indisponivel, usePagina } from "@/components/plano-lucas";
+import { type Post, useListFeaturedPosts, useListRecentPosts, useListEbooks } from "@workspace/api-client-react";
 import { PostCard } from "@/components/post-card";
 import { EbookCard } from "@/components/ebook-card";
 import { LeadCaptureForm } from "@/components/lead-capture-form";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+
+function DestaquePrincipal({ post, loading }: { post?: Post; loading: boolean }) {
+  const buttonClass =
+    "inline-flex min-h-12 items-center bg-primary px-4 py-3 sm:px-6 text-primary-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4";
+
+  return (
+    <section
+      aria-label="Leitura em destaque"
+      aria-busy={loading}
+      className="relative isolate flex min-h-[clamp(24rem,66svh,35rem)] flex-col justify-end bg-foreground text-background dark:bg-background dark:text-foreground lg:min-h-[clamp(30rem,70svh,43.75rem)]"
+    >
+      <picture className="absolute inset-0 -z-20">
+        <source type="image/webp" srcSet="/images/hero-banner.webp" />
+        <img
+          src="/images/hero-banner.png"
+          alt=""
+          width={1408}
+          height={768}
+          fetchPriority="high"
+          className="h-full w-full object-cover object-[42%_60%] saturate-[.72] md:object-[center_65%]"
+        />
+      </picture>
+      <div
+        className="absolute inset-0 -z-10 bg-linear-to-t from-[#1e1510]/95 via-[#1e1510]/65 to-[#1e1510]/35 lg:via-[#1e1510]/25 lg:to-[#1e1510]/15"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute inset-0 -z-10 hidden bg-linear-to-r from-[#211711]/80 via-[#211711]/65 to-transparent to-85% lg:block"
+        aria-hidden="true"
+      />
+      <div className="container mx-auto px-6 py-8 sm:py-10 md:px-12 md:py-14">
+        {loading ? (
+          <div className="max-w-xl space-y-5" aria-hidden="true">
+            <Skeleton className="h-5 w-40 bg-white/20" />
+            <Skeleton className="h-20 bg-white/20 md:h-32" />
+            <Skeleton className="h-12 w-4/5 bg-white/20" />
+            <Skeleton className="h-11 w-48 bg-white/20" />
+          </div>
+        ) : (
+          <div className="max-w-xl [overflow-wrap:anywhere] lg:max-w-2xl">
+            <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] uppercase tracking-widest">
+              {post?.category?.name && (
+                <span className="border border-current/50 px-2.5 py-1">
+                  {post.category.name}
+                </span>
+              )}
+              <span>{post ? "Em destaque" : "Leitura gratuita"}</span>
+            </div>
+            <h2 className="mb-4 text-balance font-serif text-[clamp(2rem,9.6vw,2.25rem)] font-normal leading-[1.08] sm:text-5xl lg:text-6xl">
+              {post?.title ?? "Sete dias em Lucas"}
+            </h2>
+            <p className="line-clamp-4 max-w-xl text-pretty text-base leading-relaxed sm:text-lg sm:leading-relaxed">
+              {post?.excerpt ?? "Comece com a história do bom samaritano. Um trecho, uma pergunta e um gesto por dia. Sem cadastro."}
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-widest sm:gap-x-7 sm:text-[11px]">
+              {post && (
+                <Link
+                  href={`/artigos/${post.id}`}
+                  className={buttonClass}
+                  data-testid="link-hero-featured"
+                >
+                  <span>Ler artigo<span className="hidden min-[375px]:inline"> completo</span></span>
+                </Link>
+              )}
+              <a
+                href="/lucas/"
+                className={post
+                  ? "inline-flex min-h-11 items-center underline decoration-current/50 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4"
+                  : buttonClass}
+              >
+                {post ? "Sete dias em Lucas" : "Abrir o plano gratuito"}
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
-  const { data: featuredPosts, isError: falhouDestaque } = useListFeaturedPosts();
+  const { data: featuredPosts, isLoading: isLoadingFeatured, isError: falhouDestaque } = useListFeaturedPosts();
   const { data: recentPosts, isLoading: isLoadingRecent, isError: falhouAcervo } = useListRecentPosts();
   const { data: featuredEbooks, isLoading: isLoadingEbooks, isError: falhouLoja } = useListEbooks({ featured: true });
 
   usePagina("Reflexões e planos de leitura bíblica","Leia Lucas 10 em sete dias e explore artigos, devocionais e estudos bíblicos do Fonte Viva.");
-  const secondaryFeatured = featuredPosts?.slice(0, 3) || [];
-  const recentes = recentPosts?.filter(post => !secondaryFeatured.some(item => item.id === post.id));
+  const destaques = featuredPosts?.slice(0, 4) ?? [];
+  const [primaryFeatured, ...secondaryFeatured] = destaques;
+  const umDestaque = secondaryFeatured.length === 1;
+  const recentes = recentPosts?.filter(post => !destaques.some(item => item.id === post.id));
   const sortedRecent = recentes
     ? [...recentes].sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
     : undefined;
 
   return (
-    <div className="animate-in fade-in duration-1000">
+    <div>
       <h1 className="sr-only">Fonte Viva • Leituras e estudos bíblicos</h1>
 
-      <div className="px-4 md:px-10"><PlanoLucas /></div>
+      <DestaquePrincipal post={primaryFeatured} loading={isLoadingFeatured} />
 
-      {/* Secondary Featured — below the banner */}
       {secondaryFeatured.length > 0 && (
         <section className="border-b border-border/60">
           <div className="container mx-auto px-6 md:px-12">
-            <div className="border-b border-border/60 py-8 flex items-baseline justify-between">
+            <div className="border-b border-border/60 py-8 flex flex-wrap gap-3 items-baseline justify-between">
               <h2 className="font-serif text-4xl md:text-5xl font-normal text-foreground tracking-tight">Destaques</h2>
               <Link href="/artigos" className="font-mono text-[10px] uppercase tracking-widest text-primary border-b border-transparent hover:border-primary transition-colors">
                 Ver Todos
               </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border/60">
+            <div className={cn(
+              "grid grid-cols-1 divide-y divide-border/60 md:divide-x md:divide-y-0",
+              secondaryFeatured.length === 2 && "md:grid-cols-2",
+              secondaryFeatured.length === 3 && "md:grid-cols-3",
+            )}>
               {secondaryFeatured.map((post) => (
-                <article key={post.id} className="group relative py-8 md:py-10 md:px-8 first:pl-0 last:pr-0">
-                  <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-2">
-                    {post.category && (
-                      <span className="text-primary/80">{post.category.name}</span>
-                    )}
-                    <span className="opacity-40">/</span>
-                    <span>{new Date(post.publishedAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}</span>
-                  </div>
+                <article
+                  key={post.id}
+                  className={cn(
+                    "group relative min-w-0 py-8 first:pl-0 last:pr-0 md:px-8 md:py-10",
+                    umDestaque && post.imageUrl && "md:grid md:grid-cols-[2fr_3fr] md:items-center md:gap-x-12",
+                  )}
+                >
                   {post.imageUrl && (
-                    <div className="aspect-[3/2] w-full overflow-hidden mb-4 border border-border/50">
+                    <div className={cn("mb-5 aspect-[3/2] w-full overflow-hidden border border-border/50", umDestaque && "md:mb-0")}>
                       <img
-                        loading="lazy" decoding="async" src={post.imageUrl}
-                        alt={post.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        loading="lazy"
+                        decoding="async"
+                        src={post.imageUrl}
+                        alt=""
+                        className="h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
                         style={{ filter: "saturate(0.8) contrast(0.92)" }}
                       />
                     </div>
                   )}
-                  <h3 className="font-serif text-xl leading-snug text-foreground group-hover:text-primary transition-colors mb-2">
-                    <Link href={`/artigos/${post.id}`}>
-                      <span className="absolute inset-0" />
-                      {post.title}
-                    </Link>
-                  </h3>
-                  <p className="font-sans text-sm font-light text-foreground/60 line-clamp-2 leading-relaxed">
-                    {post.excerpt}
-                  </p>
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <div className="mb-3 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-foreground/75">
+                      {post.category?.name && (
+                        <>
+                          <span className="text-primary">{post.category.name}</span>
+                          <span aria-hidden="true" className="opacity-40">/</span>
+                        </>
+                      )}
+                      <time dateTime={post.publishedAt}>
+                        {new Date(post.publishedAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" })}
+                      </time>
+                    </div>
+                    <h3 className={cn(
+                      "mb-3 font-serif leading-tight text-foreground transition-colors group-hover:text-primary",
+                      umDestaque ? "text-3xl lg:text-4xl" : "text-2xl",
+                    )}>
+                      <Link href={`/artigos/${post.id}`}>
+                        <span className="absolute inset-0" />
+                        {post.title}
+                      </Link>
+                    </h3>
+                    <p className={cn("line-clamp-3 max-w-xl text-sm leading-relaxed text-foreground/75", umDestaque && "lg:text-base lg:leading-relaxed")}>
+                      {post.excerpt}
+                    </p>
+                  </div>
                 </article>
               ))}
             </div>
