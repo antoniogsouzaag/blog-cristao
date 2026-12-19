@@ -22,12 +22,12 @@ const edicoes: Record<
       "Consulte lugares e datas enquanto lê uma passagem. O guia reúne imagens e referências em um PDF de cerca de 63 MB. Confira o espaço no celular antes de baixar.",
   },
   "2345": {
-    title: "100 Receitas Bíblicas, Pães Sagrados e Pães sem Glúten",
+    title: "Receitas Bíblicas e Pães para a Mesa",
     category: "Culinária",
     coverUrl: "/images/livros/receitas-biblicas.webp",
-    excerpt: "Três PDFs. Um volume de receitas e dois cadernos de pães.",
+    excerpt: "Inclui receitas com glúten. Três cadernos em PDF.",
     description:
-      "Uma coleção de três PDFs para a cozinha. Você recebe 100 Receitas Bíblicas e dois cadernos de pães em uma única compra.",
+      "Um caderno de receitas e dois de pães para usar na cozinha. Escolha um preparo e confira os ingredientes e o tempo antes de começar.",
   },
 };
 export function apresentar(item: Ebook): Ebook {
