@@ -51,7 +51,6 @@ export default function EbookDetail() {
   if (ebook !== original && capaDaEdicao(ebook) && ebook.fileUrl && Number.isFinite(price) && price > 0) {
     const estudo = ebook.category === "Estudo bíblico";
     const iniciante = ebook.coverUrl === "/images/livros/guia-iniciantes.webp";
-    const receitas = ebook.coverUrl === "/images/livros/receitas-biblicas.webp";
     const formato = !estudo ? "3 PDFs" : iniciante ? "PDF · 390 KB" : "PDF · 63 MB";
     return (
       <article className="mx-auto max-w-5xl px-5 sm:px-8 py-5 md:py-12">
@@ -73,28 +72,6 @@ export default function EbookDetail() {
             {ebook.description}
           </p>
           <div className="col-span-2 lg:col-span-1">
-            {receitas && (
-              <aside
-                className="mb-5 border-l-[3px] border-primary bg-primary/5 px-4 py-3 text-[15px] leading-relaxed"
-                aria-labelledby="aviso-gluten"
-              >
-                <h2 id="aviso-gluten" className="font-semibold text-primary mb-1">
-                  Atenção ao glúten
-                </h2>
-                <p>
-                  Na edição de 15 páginas de <em>Pães Sagrados</em>, a receita 2
-                  da página 7 leva farinha de cevada. <strong>Esse pão contém glúten.</strong>{" "}
-                  Desconsidere a indicação de que seria sem glúten.
-                </p>
-                <a
-                  className="mt-2 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
-                  href="/Aviso-pagina-7-para-imprimir.pdf"
-                  download
-                >
-                  Baixar a correção da página 7 (PDF)
-                </a>
-              </aside>
-            )}
             <div className="border-y py-4 flex flex-wrap gap-x-4 gap-y-3 items-center justify-between">
               <div>
                 <span className="block font-serif font-semibold text-3xl leading-none">

@@ -25,9 +25,9 @@ const edicoes: Record<
     title: "Receitas Bíblicas e Pães para a Mesa",
     category: "Culinária",
     coverUrl: "/images/livros/receitas-biblicas.webp",
-    excerpt: "Inclui receitas com glúten. Três cadernos em PDF.",
+    excerpt: "Um caderno de receitas e dois de pães para preparar em família.",
     description:
-      "Um caderno de receitas e dois de pães para usar na cozinha. Escolha um preparo e confira os ingredientes e o tempo antes de começar.",
+      "Escolha o prato do dia e um pão para acompanhar. A coleção inclui receitas com trigo e cevada, que contêm glúten.",
   },
 };
 export function apresentar(item: Ebook): Ebook {
