@@ -59,3 +59,6 @@ pnpm-lock.yaml.bak
 .replitignore
 .cache/
 .local/
+
+# Configuração local do Claude Code (pode conter credenciais)
+.claude/settings.local.json
